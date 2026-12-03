@@ -1,0 +1,33 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: order_management
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d order_management"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__OrderManagement: "Host=postgres;Port=5432;Database=order_management;Username=postgres;Password=postgres"
+      Authentication__ApiKeys__0: "dev-api-key-change-me"
+      Database__ApplyMigrationsOnStartup: "true"
+      Swagger__Enabled: "true"
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres-data:

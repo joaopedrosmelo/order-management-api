@@ -1,0 +1,36 @@
+@host = http://localhost:5119
+@apiKey = dev-api-key-change-me
+
+### List products (catalog, prices and stock)
+GET {{host}}/api/products
+X-Api-Key: {{apiKey}}
+
+### Create an order (repeat with the same Idempotency-Key: same order, 200 + Idempotent-Replayed)
+# @name createOrder
+POST {{host}}/api/orders
+X-Api-Key: {{apiKey}}
+Idempotency-Key: 6f1c2b7e-0d1a-4d8e-9a55-2f0d5b1c7a10
+Content-Type: application/json
+
+{
+  "customerId": "CUST-1001",
+  "items": [
+    { "productId": "PROD-001", "quantity": 2 },
+    { "productId": "PROD-002", "quantity": 1 }
+  ]
+}
+
+### Get the order
+GET {{host}}/api/orders/{{createOrder.response.body.$.id}}
+X-Api-Key: {{apiKey}}
+
+### List the customer's orders
+GET {{host}}/api/orders?customerId=CUST-1001&page=1&pageSize=20
+X-Api-Key: {{apiKey}}
+
+### Cancel the order
+POST {{host}}/api/orders/{{createOrder.response.body.$.id}}/cancel
+X-Api-Key: {{apiKey}}
+
+### Health (anonymous)
+GET {{host}}/health
